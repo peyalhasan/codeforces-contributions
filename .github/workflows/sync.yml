@@ -1,0 +1,37 @@
+name: Sync Codeforces Contributions
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # Daily at 00:00 UTC+6
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure Git author
+        run: |
+          git config user.name "Peyal Hasan"
+          git config user.email "peyalhasan.tech@gmail.com"
+
+      - name: Sync Codeforces submissions
+        env:
+          CF_HANDLE: PeyalHasan
+          CF_ONLY_ACCEPTED: "true"
+        run: python sync_cf.py
+
+      - name: Push new commits
+        run: git push
