@@ -33,16 +33,28 @@ def request(url):
         return response.read()
 
 
+
 def load_seen_ids():
     seen = set()
 
     if LOG_FILE.exists():
-        with LOG_FILE.open("r", encoding="utf-8") as file:
+        with LOG_FILE.open("r", encoding="utf-8-sig") as file:
             for line in file:
-                if line.strip():
-                    seen.add(int(line.split(" | ", 1)[0]))
+                line = line.strip()
+
+                if not line:
+                    continue
+
+                submission_id = line.split("|", 1)[0].strip()
+                submission_id = submission_id.lstrip("\ufeff")
+
+                if submission_id.isdigit():
+                    seen.add(int(submission_id))
+                else:
+                    print(f"Skipping invalid log entry: {line}")
 
     return seen
+
 
 
 def get_extension(language):
