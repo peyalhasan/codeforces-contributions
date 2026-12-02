@@ -37,7 +37,7 @@ def load_seen_ids():
     seen = set()
 
     if LOG_FILE.exists():
-        with LOG_FILE.open("r", encoding="utf-8") as file:
+        with LOG_FILE.open("r", encoding="utf-8-sig") as file:
             for line in file:
                 if line.strip():
                     seen.add(int(line.split(" | ", 1)[0]))
