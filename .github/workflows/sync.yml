@@ -1,26 +1,40 @@
+
 name: Sync Codeforces Contributions
 
 on:
   schedule:
-    - cron: "0 18 * * *" # Daily at 00:00 UTC+6
+    - cron: "0 14 * * *" # 8 PM Bangladesh
+    - cron: "0 19 * * *" # 1 AM Bangladesh
+
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: codeforces-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install beautifulsoup4
 
       - name: Configure Git author
         run: |
@@ -34,4 +48,4 @@ jobs:
         run: python sync_cf.py
 
       - name: Push new commits
-        run: git push
+        run: git push origin main
